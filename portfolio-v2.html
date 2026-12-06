@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ansori — сайты, веб-панели и Telegram-боты</title>
+<meta name="description" content="Ansori — начинающий вайбкодер. Сайты, веб-панели и Telegram-боты: на совесть и дешевле, чем у большинства.">
+<meta name="theme-color" content="#080808">
+<meta property="og:title" content="Ansori — не просто вайбкодер">
+<meta property="og:description" content="Главный проект — Support Desk: Telegram-бот поддержки с тикетами и веб-панелью для сотрудников.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#080808;
+  --surface:#121212;
+  --line:#262626;
+  --text:#f2f1ee;
+  --muted:#8c8c8c;
+  --serif:"Cormorant Garamond",Georgia,serif;
+  --sans:"Manrope",system-ui,sans-serif;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;background:var(--bg)}
+body{background:var(--bg);color:var(--text);font:400 16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
+::selection{background:var(--text);color:var(--bg)}
+:focus-visible{outline:1.5px solid var(--text);outline-offset:4px;border-radius:4px}
+.wrap{width:min(1160px,100% - 40px);margin-inline:auto}
+
+/* shimmering metallic text */
+.shine{
+  background:linear-gradient(105deg,#6f6f6f 0%,#f7f6f3 18%,#9b9b9b 32%,#ffffff 48%,#7c7c7c 62%,#efeeea 80%,#6f6f6f 100%);
+  background-size:300% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:shine 7s linear infinite;
+}
+@keyframes shine{from{background-position:100% 0}to{background-position:-200% 0}}
+
+/* grain */
+body::after{content:"";position:fixed;inset:-50%;pointer-events:none;z-index:50;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grain 1.2s steps(4) infinite}
+@keyframes grain{25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-2%)}}
+
+.progress{position:fixed;top:0;left:0;height:1.5px;width:100%;background:var(--text);transform-origin:left;transform:scaleX(0);z-index:60}
+
+/* header */
+.top{position:fixed;inset:0 0 auto;z-index:40;transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
+.top.scrolled{background:rgba(8,8,8,.85);backdrop-filter:blur(10px);border-color:var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:72px}
+.logo{font:italic 600 26px/1 var(--serif);letter-spacing:.01em}
+.nav{display:flex;gap:32px;font-size:14px;color:var(--muted)}
+.nav a{position:relative;transition:color .25s}
+.nav a::after{content:"";position:absolute;left:0;right:0;bottom:-5px;height:1px;background:var(--text);transform:scaleX(0);transition:transform .35s var(--ease)}
+.nav a:hover{color:var(--text)}
+.nav a:hover::after{transform:scaleX(1)}
+
+/* buttons */
+.btn{position:relative;overflow:hidden;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:10px;height:54px;padding:0 28px;border-radius:999px;border:1px solid var(--text);font:600 15px/1 var(--sans);white-space:nowrap;transition:color .35s var(--ease),transform .2s var(--ease),translate .35s var(--ease)}
+.btn svg{width:17px;height:17px;transition:transform .35s var(--ease)}
+.btn:hover svg{transform:translateX(4px)}
+.btn:active{transform:scale(.97)}
+.btn::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;transform:scale(0);transition:transform .45s var(--ease)}
+.btn:hover::before{transform:scale(1.05)}
+.btn-solid{background:var(--text);color:var(--bg)}
+.btn-solid::before{background:var(--bg)}
+.btn-solid:hover{color:var(--text)}
+.btn-ghost{color:var(--text);border-color:#4a4a4a}
+.btn-ghost::before{background:var(--text)}
+.btn-ghost:hover{color:var(--bg);border-color:var(--text)}
+.btn-sm{height:42px;padding:0 20px;font-size:14px}
+
+/* hero */
+.hero{min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:120px 0 60px;position:relative}
+.kicker{font-size:13px;letter-spacing:.32em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:14px}
+.kicker::before,.kicker::after{content:"";width:36px;height:1px;background:var(--line)}
+.hero h1{font:500 clamp(64px,12vw,156px)/.92 var(--serif);letter-spacing:-.02em;margin:28px 0 24px}
+.hero h1 .l{display:block;overflow:hidden;padding-bottom:.06em}
+.hero h1 .l > span{display:inline-block;transform:translateY(105%);animation:up 1s var(--ease) forwards}
+.hero h1 .l:nth-child(2) > span{animation-delay:.12s}
+.hero h1 em{font-style:italic}
+@keyframes up{to{transform:none}}
+.typed{font:500 clamp(18px,2.4vw,24px)/1.4 var(--sans);min-height:1.4em;color:var(--muted)}
+.typed b{color:var(--text);font-weight:600}
+.caret{display:inline-block;width:2px;height:1em;background:var(--text);vertical-align:-3px;margin-left:3px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.hero-sub{max-width:520px;margin:18px auto 36px;color:var(--muted);text-wrap:pretty}
+.actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.scroll-cue{position:absolute;bottom:28px;left:50%;width:1px;height:56px;background:var(--line);overflow:hidden}
+.scroll-cue::after{content:"";position:absolute;inset:0;background:var(--text);animation:cue 2.2s var(--ease) infinite}
+@keyframes cue{0%{transform:translateY(-100%)}60%,100%{transform:translateY(100%)}}
+.fade{opacity:0;animation:fadein .9s var(--ease) forwards}
+@keyframes fadein{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* values */
+.values{display:grid;grid-template-columns:repeat(4,1fr);border-block:1px solid var(--line)}
+.value{padding:36px 28px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;border-right:1px solid var(--line);position:relative;overflow:hidden;isolation:isolate;transition:color .4s}
+.value:last-child{border-right:0}
+.value::before{content:"";position:absolute;inset:0;background:var(--text);z-index:-1;transform:translateY(100%);transition:transform .5s var(--ease)}
+.value:hover{color:var(--bg)}
+.value:hover::before{transform:none}
+.value svg{width:30px;height:30px;stroke-width:1.3;transition:transform .5s var(--ease)}
+.value:hover svg{transform:translateY(-4px) rotate(-8deg)}
+.value h3{font:600 15px/1.3 var(--sans);letter-spacing:.06em;text-transform:uppercase}
+.value p{font-size:14px;color:var(--muted);transition:color .4s}
+.value:hover p{color:#3a3a3a}
+
+/* sections */
+section{padding:120px 0}
+.eyebrow{display:block;font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);margin-bottom:18px}
+h2{font:500 clamp(40px,6vw,76px)/1 var(--serif);letter-spacing:-.015em;text-wrap:balance}
+h2 em{font-style:italic}
+
+/* about */
+.about{display:grid;grid-template-columns:1.2fr 1fr;gap:64px;align-items:end}
+.about h2{font-size:clamp(40px,5.4vw,68px)}
+.about p{color:var(--muted);font-size:17px;text-wrap:pretty}
+.about p + p{margin-top:14px}
+.about strong{color:var(--text);font-weight:600}
+
+/* feature */
+.feature{display:grid;grid-template-columns:1fr 1.05fr;gap:56px;align-items:center}
+.feature h2 .big{display:block;font-size:clamp(56px,8vw,112px);line-height:.9;margin-top:6px}
+.feature-text{color:var(--muted);margin:26px 0 30px;text-wrap:pretty}
+.feature-text strong{color:var(--text);font-weight:600}
+.how{list-style:none;counter-reset:s;border-top:1px solid var(--line);margin-bottom:28px}
+.how li{counter-increment:s;display:flex;gap:18px;align-items:baseline;padding:16px 0;border-bottom:1px solid var(--line);transition:padding .35s var(--ease)}
+.how li::before{content:counter(s);font:italic 600 26px/1 var(--serif);width:22px;flex:none}
+.how li:hover{padding-left:10px}
+.stack{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:34px}
+.stack span{font-size:13px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;color:var(--muted);transition:all .25s}
+.stack span:hover{border-color:var(--text);color:var(--text);transform:translateY(-2px)}
+.feature .actions{justify-content:flex-start}
+
+/* flow mock */
+.flow{display:flex;flex-direction:column;gap:14px}
+.pane{border:1px solid var(--line);border-radius:20px;background:var(--surface);overflow:hidden}
+.pane-h{display:flex;justify-content:space-between;align-items:center;padding:13px 18px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+.pane-h b{color:var(--text);font-weight:600;display:flex;align-items:center;gap:9px}
+.ava{width:24px;height:24px;border-radius:50%;border:1px solid var(--text);display:grid;place-items:center;font:italic 600 13px var(--serif)}
+.chat{display:flex;flex-direction:column;gap:8px;padding:16px 18px;min-height:172px}
+.msg{max-width:82%;padding:9px 14px;border-radius:16px;font-size:14px;line-height:1.4;opacity:0;transform:translateY(8px);transition:opacity .4s var(--ease),transform .4s var(--ease)}
+.msg small{display:block;font-size:11px;color:var(--muted);margin-bottom:2px}
+.msg.me{align-self:flex-end;background:var(--text);color:var(--bg);border-bottom-right-radius:4px}
+.msg.bot{align-self:flex-start;border:1px solid var(--line);border-bottom-left-radius:4px}
+.msg.staff{align-self:flex-start;border:1px solid var(--text);border-bottom-left-radius:4px}
+.row{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;padding:11px 18px;border-bottom:1px solid var(--line);font-size:14px;transition:background .3s}
+.row .id{font-size:12px;color:var(--muted);font-weight:600}
+.st{font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap;transition:all .3s}
+.row.new{opacity:0;max-height:0;padding-block:0;overflow:hidden;transition:opacity .4s,max-height .4s var(--ease),padding .4s var(--ease),background .3s}
+.reply{display:flex;gap:10px;padding:12px 18px}
+.field{flex:1;border:1px solid var(--line);border-radius:12px;padding:8px 12px;min-height:38px;font-size:13px;white-space:nowrap;overflow:hidden}
+.send{width:38px;height:38px;border-radius:12px;border:1px solid var(--text);display:grid;place-items:center;transition:background .3s,color .3s}
+.send svg{width:16px;height:16px}
+.note{font-size:12px;color:var(--muted);text-align:right}
+.flow[data-s="1"] .m1,.flow[data-s="2"] .m1,.flow[data-s="3"] .m1,.flow[data-s="4"] .m1,
+.flow[data-s="2"] .m2,.flow[data-s="3"] .m2,.flow[data-s="4"] .m2,.flow[data-s="4"] .m3{opacity:1;transform:none}
+.flow[data-s="2"] .row.new,.flow[data-s="3"] .row.new,.flow[data-s="4"] .row.new{opacity:1;max-height:60px;padding-block:11px}
+.flow[data-s="2"] .row.new,.flow[data-s="3"] .row.new{background:rgba(242,241,238,.06)}
+.flow[data-s="2"] .row.new .st,.flow[data-s="3"] .row.new .st,.flow[data-s="4"] .row.new .st{border-color:var(--text);color:var(--text)}
+.flow[data-s="4"] .row.new .st{background:var(--text);color:var(--bg)}
+.flow[data-s="3"] .send{background:var(--text);color:var(--bg)}
+
+/* cases */
+.cases-head{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:36px}
+.filters{display:flex;flex-wrap:wrap;gap:6px}
+.filter{position:relative;overflow:hidden;height:40px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:none;cursor:pointer;font-size:14px;color:var(--muted);transition:color .3s,border-color .3s,background .3s,transform .2s}
+.filter:hover{color:var(--text);border-color:#555}
+.filter:active{transform:scale(.95)}
+.filter[aria-pressed="true"]{background:var(--text);border-color:var(--text);color:var(--bg)}
+.cases{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.case{--mx:50%;--my:50%;position:relative;overflow:hidden;isolation:isolate;min-height:280px;border:1px solid var(--line);border-radius:22px;background:var(--surface);padding:26px;display:flex;flex-direction:column;justify-content:space-between;transition:border-color .35s,transform .45s var(--ease),opacity .35s}
+.case::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(280px circle at var(--mx) var(--my),rgba(255,255,255,.08),transparent 70%);opacity:0;transition:opacity .35s}
+.case:hover{border-color:#5a5a5a}
+.case:hover::before{opacity:1}
+.case-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.case-ic{width:40px;height:40px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;transition:all .45s var(--ease)}
+.case-ic svg{width:15px;height:15px}
+.case:hover .case-ic{background:var(--text);color:var(--bg);border-color:var(--text);transform:rotate(-45deg)}
+.case-body{transform:translateY(46px);transition:transform .5s var(--ease)}
+.case h3{font:500 31px/1.02 var(--serif);letter-spacing:-.01em;margin-bottom:12px}
+.case p{font-size:14px;color:var(--muted);line-height:1.55;opacity:0;transition:opacity .4s var(--ease)}
+.case:hover .case-body,.case:focus-within .case-body{transform:none}
+.case:hover p,.case:focus-within p{opacity:1}
+.case.hide{opacity:0;transform:scale(.95);pointer-events:none}
+.case.gone{display:none}
+.case.you{grid-column:span 2;background:var(--text);color:var(--bg);border-color:var(--text)}
+.case.you .case-top{color:#555}
+.case.you .case-ic{border-color:var(--bg)}
+.case.you:hover .case-ic{background:var(--bg);color:var(--text)}
+.case.you h3{font-size:clamp(34px,4vw,52px)}
+.case.you p{color:#444;opacity:1;max-width:440px}
+.case.you .case-body{transform:none}
+.case.you::before{background:radial-gradient(280px circle at var(--mx) var(--my),rgba(0,0,0,.08),transparent 70%)}
+@media (hover:none){.case-body{transform:none}.case p{opacity:1}}
+
+/* marquee */
+.marquee{overflow:hidden;border-block:1px solid var(--line);padding:26px 0}
+.track{display:flex;width:max-content;animation:run 34s linear infinite}
+.track span{font:italic 500 clamp(30px,4.6vw,58px)/1 var(--serif);padding-right:56px;display:flex;align-items:center;gap:56px;white-space:nowrap}
+.track span::after{content:"✦";font-style:normal;font-size:.4em;color:var(--muted)}
+@keyframes run{to{transform:translateX(-50%)}}
+
+/* deal */
+.deal{text-align:center;max-width:880px;margin-inline:auto}
+.deal h2{font-size:clamp(40px,6vw,80px)}
+.deal p{color:var(--muted);max-width:560px;margin:24px auto 0;font-size:17px;text-wrap:pretty}
+
+/* contact */
+.contact{padding-bottom:70px}
+.contact h2{font-size:clamp(52px,9vw,128px);line-height:.95;margin-bottom:52px}
+.links{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.link{position:relative;overflow:hidden;isolation:isolate;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:30px 32px;border:1px solid var(--line);border-radius:24px;transition:border-color .3s,color .45s}
+.link::before{content:"";position:absolute;inset:0;background:var(--text);z-index:-1;clip-path:circle(0% at var(--cx,90%) var(--cy,50%));transition:clip-path .6s var(--ease)}
+.link:hover{color:var(--bg);border-color:var(--text)}
+.link:hover::before{clip-path:circle(150% at var(--cx,90%) var(--cy,50%))}
+.link small{display:block;font-size:13px;color:var(--muted);margin-bottom:6px;transition:color .45s}
+.link:hover small{color:#555}
+.link strong{font:500 clamp(28px,3.2vw,40px)/1 var(--serif)}
+.link .ic{width:52px;height:52px;flex:none;border:1px solid currentColor;border-radius:50%;display:grid;place-items:center;transition:transform .45s var(--ease)}
+.link .ic svg{width:18px;height:18px}
+.link:hover .ic{transform:rotate(-45deg)}
+footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px}
+footer a{color:var(--text)}
+
+/* interactions */
+.ripple{position:absolute;border-radius:50%;pointer-events:none;background:currentColor;opacity:.25;transform:scale(0);animation:rip .65s var(--ease) forwards;z-index:0}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+.spark{position:fixed;width:6px;height:6px;border-radius:50%;background:var(--text);pointer-events:none;z-index:70;transform:translate(-50%,-50%);animation:fly .7s var(--ease) forwards}
+@keyframes fly{to{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(.1);opacity:0}}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(28px);transition:opacity .8s var(--ease),transform .8s var(--ease);transition-delay:calc(var(--d,0) * 90ms)}
+.rv.in{opacity:1;transform:none}
+.case.rv.in{transition:border-color .35s,transform .45s var(--ease),opacity .35s;transition-delay:0s}
+.case.rv.in.hide{opacity:0;transform:scale(.95)}
+
+/* responsive */
+@media (max-width:960px){
+  .values{grid-template-columns:1fr 1fr}
+  .value:nth-child(2){border-right:0}
+  .value:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .about,.feature{grid-template-columns:1fr;gap:36px}
+  .cases{grid-template-columns:1fr 1fr}
+}
+@media (max-width:720px){
+  .nav{display:none}
+  section{padding:84px 0}
+  .hero{padding-top:110px}
+  .value{padding:26px 14px}
+  .cases{grid-template-columns:1fr}
+  .case,.case.you{grid-column:auto;min-height:auto;gap:28px}
+  .case-body{transform:none}
+  .case p{opacity:1}
+  .links{grid-template-columns:1fr}
+  .link{padding:24px}
+  .actions .btn{flex:1}
+  .feature .actions .btn{flex:1 1 100%}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition-duration:.01ms!important;transition-delay:0ms!important}
+  .rv,.fade{opacity:1;transform:none}
+  .hero h1 .l > span{transform:none}
+  body::after{display:none}
+}
+</style>
+</head>
+<body>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<header class="top" id="top">
+  <div class="wrap">
+    <a href="#hero" class="logo" aria-label="Ansori — наверх">Ansori</a>
+    <nav class="nav" aria-label="Разделы">
+      <a href="#about">Обо мне</a>
+      <a href="#project">Support Desk</a>
+      <a href="#cases">Работы</a>
+      <a href="#contact">Контакты</a>
+    </nav>
+    <a class="btn btn-ghost btn-sm" href="https://t.me/ansori727" target="_blank" rel="noopener">Написать</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero" id="hero">
+    <div class="wrap">
+      <p class="kicker fade">Сайты · Панели · Боты</p>
+      <h1>
+        <span class="l"><span>Не просто</span></span>
+        <span class="l"><span><em class="shine">вайбкодер</em></span></span>
+      </h1>
+      <p class="typed fade" style="animation-delay:.5s" aria-live="polite">Сделаю для вас <b id="typed">Telegram-бота</b><span class="caret" aria-hidden="true"></span></p>
+      <p class="hero-sub fade" style="animation-delay:.65s">Превращаю идею в вещь, которой можно пользоваться. Аккуратно, без лишней сложности и дешевле, чем у большинства.</p>
+      <div class="actions fade" style="animation-delay:.8s">
+        <a class="btn btn-solid" href="#cases">Смотреть работы
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <a class="btn btn-ghost" href="https://t.me/ansori727" target="_blank" rel="noopener">Обсудить задачу</a>
+      </div>
+    </div>
+    <span class="scroll-cue" aria-hidden="true"></span>
+  </section>
+
+  <div class="values">
+    <div class="value rv">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M12 21s-7-4.4-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6C19 16.6 12 21 12 21z"/></svg>
+      <h3>На совесть</h3><p>Делаю как для себя</p>
+    </div>
+    <div class="value rv" style="--d:1">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M20 12 12 20l-8-8V4h8z"/><circle cx="8.5" cy="8.5" r="1.5"/></svg>
+      <h3>Цена ниже</h3><p>Чем у большинства</p>
+    </div>
+    <div class="value rv" style="--d:2">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M3 21l3-1 11-11-2-2L4 18zM14 6l2-2 4 4-2 2"/></svg>
+      <h3>Под задачу</h3><p>Без лишнего и шаблонов</p>
+    </div>
+    <div class="value rv" style="--d:3">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>
+      <h3>До результата</h3><p>Не бросаю на полпути</p>
+    </div>
+  </div>
+
+  <section id="about">
+    <div class="wrap about">
+      <div class="rv">
+        <span class="eyebrow">Обо мне</span>
+        <h2>Привет. Я Ansori,<br><em class="shine">приятно познакомиться.</em></h2>
+      </div>
+      <div class="rv" style="--d:1">
+        <p>Я начинающий вайбкодер: пишу <strong>сайты, веб-панели и Telegram-ботов</strong>. За плечами уже десяток ботов и сайтов — реальных и учебных — и одна полноценная система поддержки.</p>
+        <p>Объясняю всё нормальным языком, показываю промежуточный результат и не завышаю цену только потому, что так принято.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="project" style="padding-top:0">
+    <div class="wrap feature">
+      <div class="rv">
+        <span class="eyebrow">Главный проект</span>
+        <h2>Знакомьтесь — <em class="big shine">Support Desk</em></h2>
+        <p class="feature-text">Telegram-бот поддержки с тикетами и <strong>веб-панелью для сотрудников</strong>. Клиент пишет в привычный мессенджер, команда отвечает из браузера — и никто ничего не теряет.</p>
+        <ol class="how">
+          <li>Клиент пишет боту — создаётся тикет.</li>
+          <li>Тикет сразу появляется в веб-панели.</li>
+          <li>Сотрудник отвечает с сайта — ответ приходит в Telegram.</li>
+        </ol>
+        <div class="stack" aria-label="Стек проекта">
+          <span>Python</span><span>aiogram</span><span>FastAPI</span><span>SQLite</span><span>HTML</span><span>CSS</span><span>JavaScript</span><span>Docker</span>
+        </div>
+        <div class="actions">
+          <a class="btn btn-solid" href="https://ansorinozilov3-maker.github.io/support-desk-demo/" target="_blank" rel="noopener">Открыть демо
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <a class="btn btn-ghost" href="https://ansorinozilov3-maker.github.io/support-desk-demo/portfolio/support-desk-landing.html" target="_blank" rel="noopener">Лендинг проекта</a>
+        </div>
+      </div>
+
+      <div class="flow rv" style="--d:1" id="flow" data-s="4" aria-label="Пример: сообщение из Telegram попадает в панель, ответ сотрудника возвращается в Telegram">
+        <div class="pane">
+          <div class="pane-h"><b><span class="ava" aria-hidden="true">S</span>Бот поддержки</b><span>Telegram</span></div>
+          <div class="chat">
+            <div class="msg me m1">Не приходит код подтверждения</div>
+            <div class="msg bot m2"><small>бот</small>Обращение создано. Ответим здесь же.</div>
+            <div class="msg staff m3"><small>сотрудник</small>Отправили код повторно, проверьте почту.</div>
+          </div>
+        </div>
+        <div class="pane">
+          <div class="pane-h"><b>Панель · Тикеты</b><span>веб</span></div>
+          <div class="row new"><span class="id">#014</span><span>Не приходит код</span><span class="st" id="st">Отвечен</span></div>
+          <div class="row"><span class="id">#013</span><span>Вопрос по оплате</span><span class="st">В работе</span></div>
+          <div class="row" style="border-bottom:0"><span class="id">#012</span><span>Смена email</span><span class="st">Закрыт</span></div>
+          <div class="reply" style="border-top:1px solid var(--line)">
+            <span class="field" id="field"></span>
+            <span class="send" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          </div>
+        </div>
+        <p class="note">Схема-иллюстрация, данные условные</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="cases" style="padding-top:20px">
+    <div class="wrap">
+      <div class="cases-head">
+        <div class="rv">
+          <span class="eyebrow">Что уже сделано</span>
+          <h2>Работы, <em class="shine">которые говорят</em> за меня</h2>
+        </div>
+        <div class="filters rv" style="--d:1" role="group" aria-label="Фильтр работ">
+          <button class="filter" type="button" data-f="all" aria-pressed="true">Все</button>
+          <button class="filter" type="button" data-f="bot" aria-pressed="false">Боты</button>
+          <button class="filter" type="button" data-f="site" aria-pressed="false">Сайты</button>
+          <button class="filter" type="button" data-f="panel" aria-pressed="false">Панели</button>
+        </div>
+      </div>
+
+      <div class="cases">
+        <article class="case rv" data-cat="bot" tabindex="0">
+          <div class="case-top"><span>Бот</span><span class="case-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+          <div class="case-body"><h3>Анонимные сообщения</h3><p>Анонимки в канал или чат: антиспам, лимиты, модерация админом и кнопка «ответить анонимно».</p></div>
+        </article>
+        <article class="case rv" style="--d:1" data-cat="bot" tabindex="0">
+          <div class="case-top"><span>Бот</span><span class="case-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+          <div class="case-body"><h3>Запись к мастеру</h3><p>Клиент сам выбирает услугу и время, бот напоминает за день и за час. У мастера — меню с календарём.</p></div>
+        </article>
+        <article class="case rv" style="--d:2" data-cat="bot panel" tabindex="0">
+          <div class="case-top"><span>Бот + панель</span><span class="case-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+          <div class="case-body"><h3>Тикеты для игрового сервера</h3><p>Игроки пишут боту, админы разбирают обращения в веб-панели: статусы, приоритеты, история.</p></div>
+        </article>
+        <article class="case rv" data-cat="site" tabindex="0">
+          <div class="case-top"><span>Сайт</span><span class="case-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+          <div class="case-body"><h3>Лендинг под FunPay</h3><p>Тёмный одностраничник для продажи услуг и аккаунтов: тарифы, ответы на вопросы, кнопка в Telegram.</p></div>
+        </article>
+        <article class="case rv" style="--d:1" data-cat="bot" tabindex="0">
+          <div class="case-top"><span>Бот</span><span class="case-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+          <div class="case-body"><h3>Мониторинг цен</h3><p>Следит за товаром на сайте и сообщает, когда цена упала или он снова появился в наличии.</p></div>
+        </article>
+        <article class="case rv" style="--d:2" data-cat="bot panel" tabindex="0">
+          <div class="case-top"><span>Бот + панель</span><span class="case-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+          <div class="case-body"><h3>Мультичат поддержки</h3><p>Несколько операторов, общая очередь, кнопка «взять тикет» и шаблоны ответов.</p></div>
+        </article>
+        <article class="case rv" data-cat="site" tabindex="0">
+          <div class="case-top"><span>Сайт</span><span class="case-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+          <div class="case-body"><h3>Сайт-визитка</h3><p>Для репетитора, фотографа или мастера: услуги, отзывы, запись через Telegram.</p></div>
+        </article>
+        <article class="case rv" style="--d:1" data-cat="bot" tabindex="0">
+          <div class="case-top"><span>Бот</span><span class="case-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+          <div class="case-body"><h3>Бот розыгрышей</h3><p>Проверка условий, сбор участников, честный случайный выбор и публикация победителя.</p></div>
+        </article>
+        <article class="case rv" style="--d:2" data-cat="site bot" tabindex="0">
+          <div class="case-top"><span>Сайт + бот</span><span class="case-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+          <div class="case-body"><h3>Заявки с сайта в Telegram</h3><p>Форма на лендинге отправляет заявку боту и менеджеру в чат. С антиспамом и проверкой полей.</p></div>
+        </article>
+        <article class="case rv" data-cat="bot" tabindex="0">
+          <div class="case-top"><span>Бот</span><span class="case-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+          <div class="case-body"><h3>Напоминания и задачи</h3><p>Личные и групповые напоминания, повторы и кнопки «готово» и «отложить».</p></div>
+        </article>
+        <a class="case you rv" style="--d:1" data-cat="all" href="https://t.me/ansori727" target="_blank" rel="noopener">
+          <div class="case-top"><span>Следующий</span><span class="case-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+          <div class="case-body"><h3>Здесь может быть <em>ваш проект</em></h3><p>Напишите в Telegram, что нужно сделать — подскажу, как проще и дешевле.</p></div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <div class="marquee" aria-label="Инструменты: Python, FastAPI, aiogram, SQLite, HTML, CSS, JavaScript">
+    <div class="track" aria-hidden="true">
+      <span class="shine">Python</span><span>FastAPI</span><span class="shine">aiogram</span><span>SQLite</span><span class="shine">HTML &amp; CSS</span><span>JavaScript</span>
+      <span class="shine">Python</span><span>FastAPI</span><span class="shine">aiogram</span><span>SQLite</span><span class="shine">HTML &amp; CSS</span><span>JavaScript</span>
+    </div>
+  </div>
+
+  <section id="deal">
+    <div class="wrap deal rv">
+      <span class="eyebrow">Почему я</span>
+      <h2>Качество как у опытных, <em class="shine">цена — честнее.</em></h2>
+      <p>Я работаю на совесть и стараюсь предложить цену ниже, чем у конкурентов. Если где-то ту же задачу оценили дороже — напишите, предложу свой вариант.</p>
+    </div>
+  </section>
+
+  <section class="contact" id="contact" style="padding-top:20px">
+    <div class="wrap">
+      <span class="eyebrow rv">Контакты</span>
+      <h2 class="rv">Расскажите идею —<br><em class="shine">сделаем вместе.</em></h2>
+      <div class="links">
+        <a class="link rv" href="https://t.me/ansori727" target="_blank" rel="noopener">
+          <span><small>Telegram · отвечаю быстрее всего</small><strong>@ansori727</strong></span>
+          <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </a>
+        <a class="link rv" style="--d:1" href="https://discord.com/users/1467041584607658046" target="_blank" rel="noopener">
+          <span><small>Discord</small><strong>Профиль Ansori</strong></span>
+          <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="y">2026</span> Ansori · сайты, панели, боты</span>
+    <a href="#hero">Наверх ↑</a>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  document.getElementById('y').textContent = new Date().getFullYear();
+
+  const top = document.getElementById('top');
+  const progress = document.getElementById('progress');
+  const onScroll = () => {
+    top.classList.toggle('scrolled', scrollY > 10);
+    const max = document.documentElement.scrollHeight - innerHeight;
+    progress.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
+  };
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  const items = document.querySelectorAll('.rv');
+  if (reduce || !('IntersectionObserver' in window)) items.forEach(el => el.classList.add('in'));
+  else {
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    }), { threshold: .12, rootMargin: '0px 0px -40px 0px' });
+    items.forEach(el => io.observe(el));
+  }
+
+  // rotating words in hero
+  const words = ['Telegram-бота', 'сайт', 'веб-панель', 'бота + сайт', 'лендинг'];
+  const typed = document.getElementById('typed');
+  if (!reduce) {
+    let w = 0, i = words[0].length, del = true;
+    const tick = () => {
+      const word = words[w];
+      i += del ? -1 : 1;
+      typed.textContent = word.slice(0, i);
+      let wait = del ? 40 : 75;
+      if (!del && i === word.length) { del = true; wait = 1800; }
+      else if (del && i === 0) { del = false; w = (w + 1) % words.length; wait = 250; }
+      setTimeout(tick, wait);
+    };
+    setTimeout(tick, 2200);
+  }
+
+  // filters
+  const cases = [...document.querySelectorAll('.case')];
+  document.querySelectorAll('.filter').forEach(btn => btn.addEventListener('click', () => {
+    const f = btn.dataset.f;
+    document.querySelectorAll('.filter').forEach(b => b.setAttribute('aria-pressed', b === btn));
+    cases.forEach(c => {
+      const show = f === 'all' || c.dataset.cat === 'all' || c.dataset.cat.split(' ').includes(f);
+      if (show) { c.classList.remove('gone'); requestAnimationFrame(() => requestAnimationFrame(() => c.classList.remove('hide'))); }
+      else { c.classList.add('hide'); setTimeout(() => c.classList.contains('hide') && c.classList.add('gone'), reduce ? 0 : 320); }
+    });
+  }));
+
+  if (!reduce) {
+    document.addEventListener('pointerdown', e => {
+      const el = e.target.closest('.btn,.filter,.case,.link,.value');
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const size = Math.max(r.width, r.height) * 2.2;
+      const s = document.createElement('span');
+      s.className = 'ripple';
+      s.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX - r.left - size / 2}px;top:${e.clientY - r.top - size / 2}px`;
+      el.appendChild(s);
+      s.addEventListener('animationend', () => s.remove());
+    });
+
+    document.querySelectorAll('.shine').forEach(el => el.addEventListener('click', e => {
+      for (let k = 0; k < 12; k++) {
+        const p = document.createElement('i');
+        p.className = 'spark';
+        const a = Math.PI * 2 * k / 12, d = 40 + Math.random() * 60;
+        p.style.cssText = `left:${e.clientX}px;top:${e.clientY}px;--x:${Math.cos(a) * d}px;--y:${Math.sin(a) * d}px`;
+        document.body.appendChild(p);
+        p.addEventListener('animationend', () => p.remove());
+      }
+    }));
+
+    if (fine) {
+      cases.forEach(c => {
+        c.addEventListener('pointermove', e => {
+          const r = c.getBoundingClientRect();
+          const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+          c.style.setProperty('--mx', x * 100 + '%'); c.style.setProperty('--my', y * 100 + '%');
+          c.style.transform = `perspective(900px) rotateX(${(0.5 - y) * 6}deg) rotateY(${(x - 0.5) * 6}deg) translateY(-4px)`;
+        });
+        c.addEventListener('pointerleave', () => { c.style.transform = ''; });
+      });
+      document.querySelectorAll('.btn').forEach(b => {
+        b.addEventListener('pointermove', e => {
+          const r = b.getBoundingClientRect();
+          b.style.translate = `${(e.clientX - r.left - r.width / 2) * .18}px ${(e.clientY - r.top - r.height / 2) * .25}px`;
+        });
+        b.addEventListener('pointerleave', () => { b.style.translate = ''; });
+      });
+      document.querySelectorAll('.link').forEach(l => l.addEventListener('pointerenter', e => {
+        const r = l.getBoundingClientRect();
+        l.style.setProperty('--cx', (e.clientX - r.left) + 'px');
+        l.style.setProperty('--cy', (e.clientY - r.top) + 'px');
+      }));
+    }
+  }
+
+  // Support Desk flow
+  const flow = document.getElementById('flow');
+  const st = document.getElementById('st');
+  const field = document.getElementById('field');
+  const text = 'Отправили код повторно…';
+  const labels = ['Новый', 'Новый', 'Новый', 'В работе', 'Отвечен'];
+  if (reduce) return;
+  let step = 0, timer = null, typing = null;
+  const render = () => {
+    flow.dataset.s = step; st.textContent = labels[step];
+    clearInterval(typing);
+    if (step === 3) {
+      let n = 0; field.innerHTML = '<span class="caret"></span>';
+      typing = setInterval(() => {
+        n++; field.innerHTML = text.slice(0, n) + '<span class="caret"></span>';
+        if (n >= text.length) clearInterval(typing);
+      }, 45);
+    } else field.innerHTML = step === 4 ? '' : '<span style="color:var(--muted)">Ответ клиенту…</span>';
+  };
+  const dur = [700, 1300, 1600, 1800, 3200];
+  const loop = () => { render(); timer = setTimeout(() => { step = (step + 1) % 5; loop(); }, dur[step]); };
+  new IntersectionObserver(([e]) => {
+    if (e.isIntersecting) { if (!timer) { step = 0; loop(); } }
+    else { clearTimeout(timer); clearInterval(typing); timer = null; }
+  }, { threshold: .3 }).observe(flow);
+})();
+</script>
+</body>
+</html>
