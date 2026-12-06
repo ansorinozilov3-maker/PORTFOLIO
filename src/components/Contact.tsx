@@ -46,7 +46,7 @@ export function Contact() {
                 <span className="text-term-green text-lg hover:text-paper transition-colors w-fit">@ansori727</span>
               </a>
               <a href="https://discord.com/users/1467041584607658046" target="_blank" rel="noopener noreferrer" className="inline-flex flex-col gap-1.5 text-sm border border-ink-600 bg-ink-950/60 px-6 py-5 hover:border-term-green/60 transition-colors">
-                <span className="text-paper-faint text-[11px]">$ discord</span>
+                <span className="text-paper-faint text-[11px] font-semibold tracking-wider uppercase">Discord</span>
                 <span className="text-paper text-lg hover:text-term-green transition-colors w-fit">Ansori</span>
               </a>
             </div>
